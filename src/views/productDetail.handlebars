@@ -1,0 +1,219 @@
+<style>
+    .container {
+        max-width: 800px;
+        margin: 40px auto;
+        font-family: Arial, Helvetica, sans-serif;
+    }
+
+    .card {
+        padding: 25px;
+        border: 1px solid #ddd;
+        border-radius: 10px;
+        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+    }
+
+    h1 {
+        margin-top: 0;
+        color: #222;
+    }
+
+    .price {
+        font-size: 24px;
+        font-weight: bold;
+        color: #198754;
+    }
+
+    .buttons {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 15px;
+        margin-top: 25px;
+    }
+
+    button,
+    .link-button {
+        padding: 12px 18px;
+        border: none;
+        border-radius: 6px;
+        color: white;
+        font-size: 15px;
+        text-decoration: none;
+        cursor: pointer;
+    }
+
+    #add-to-cart-button {
+        background-color: #198754;
+    }
+
+    #add-to-cart-button:hover {
+        background-color: #157347;
+    }
+
+    #add-to-cart-button:disabled {
+        background-color: #6c757d;
+        cursor: wait;
+    }
+
+    .back-link {
+        background-color: #0d6efd;
+    }
+
+    .back-link:hover {
+        background-color: #0b5ed7;
+    }
+
+    .cart-link {
+        display: none;
+        background-color: #212529;
+    }
+
+    .cart-link:hover {
+        background-color: #000;
+    }
+
+    .message {
+        display: none;
+        margin-top: 20px;
+        padding: 12px 15px;
+        border-radius: 6px;
+    }
+
+    .message.success {
+        display: block;
+        border: 1px solid #badbcc;
+        background-color: #d1e7dd;
+        color: #0f5132;
+    }
+
+    .message.error {
+        display: block;
+        border: 1px solid #f5c2c7;
+        background-color: #f8d7da;
+        color: #842029;
+    }
+</style>
+
+<main class="container">
+    <article class="card">
+        <h1>{{product.title}}</h1>
+
+        <p>
+            <strong>Descripción:</strong>
+            {{product.description}}
+        </p>
+
+        <p class="price">
+            ${{product.price}}
+        </p>
+
+        <p>
+            <strong>Categoría:</strong>
+            {{product.category}}
+        </p>
+
+        <p>
+            <strong>Stock:</strong>
+            {{product.stock}}
+        </p>
+
+        <div class="buttons">
+            <button
+                id="add-to-cart-button"
+                type="button"
+                data-product-id="{{product._id}}"
+            >
+                Agregar al carrito
+            </button>
+
+            <a class="link-button back-link" href="/products">
+                Volver
+            </a>
+
+            <a
+                id="cart-link"
+                class="link-button cart-link"
+                href="/carts/6a7507ce6440ada10c1adcfc"
+            >
+                Ver carrito
+            </a>
+        </div>
+
+        <p id="message" class="message" role="status"></p>
+    </article>
+</main>
+
+<script>
+    const cartId = "6a7507ce6440ada10c1adcfc";
+
+    const addButton = document.getElementById("add-to-cart-button");
+    const message = document.getElementById("message");
+    const cartLink = document.getElementById("cart-link");
+
+    function showMessage(text, type) {
+        message.textContent = text;
+        message.className = `message ${type}`;
+    }
+
+    addButton.addEventListener("click", async () => {
+        const productId = addButton.dataset.productId;
+
+        if (!productId) {
+            showMessage(
+                "No se pudo obtener el ID del producto.",
+                "error"
+            );
+            return;
+        }
+
+        addButton.disabled = true;
+        addButton.textContent = "Agregando...";
+        cartLink.style.display = "none";
+
+        try {
+            const response = await fetch(
+                `/api/carts/${cartId}/products/${productId}`,
+                {
+                    method: "POST",
+                    headers: {
+                        "Accept": "application/json"
+                    }
+                }
+            );
+
+            const contentType =
+                response.headers.get("content-type") || "";
+
+            let result = null;
+
+            if (contentType.includes("application/json")) {
+                result = await response.json();
+            }
+
+            if (!response.ok) {
+                const errorMessage =
+                    result?.message ||
+                    result?.error ||
+                    `No fue posible agregar el producto. Código: ${response.status}`;
+
+                throw new Error(errorMessage);
+            }
+
+            showMessage(
+                "Producto agregado correctamente al carrito.",
+                "success"
+            );
+
+            cartLink.style.display = "inline-block";
+        } catch (error) {
+            console.error("Error al agregar al carrito:", error);
+
+            showMessage(
+                error.message || "Error al agregar el producto.",
+                "error"
+            );
+        } finally {
+            addButton.disabled = false;
+            addButton.textContent = "Agregar al carrito";
+        }
+    });
+</script>

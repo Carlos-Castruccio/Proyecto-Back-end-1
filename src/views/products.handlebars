@@ -1,0 +1,183 @@
+<style>
+    .products-page {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 30px 20px;
+        font-family: Arial, Helvetica, sans-serif;
+    }
+
+    .products-title {
+        text-align: center;
+        margin-bottom: 30px;
+        color: #222;
+    }
+
+    .product-list {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 20px;
+    }
+
+    .product-card {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: 20px;
+        border: 1px solid #ddd;
+        border-radius: 10px;
+        background-color: #fff;
+        box-shadow: 0 3px 8px rgba(0, 0, 0, 0.08);
+    }
+
+    .product-card h3 {
+        margin-top: 0;
+        margin-bottom: 12px;
+        color: #222;
+    }
+
+    .product-description {
+        flex-grow: 1;
+        color: #555;
+        line-height: 1.5;
+    }
+
+    .product-price {
+        margin: 15px 0;
+        font-size: 18px;
+        font-weight: bold;
+        color: #198754;
+    }
+
+    .detail-link {
+        display: inline-block;
+        padding: 10px 14px;
+        border-radius: 6px;
+        background-color: #0d6efd;
+        color: white;
+        text-align: center;
+        text-decoration: none;
+    }
+
+    .detail-link:hover {
+        background-color: #0b5ed7;
+    }
+
+    .pagination {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 15px;
+        margin-top: 35px;
+    }
+
+    .pagination-link {
+        padding: 10px 16px;
+        border-radius: 6px;
+        background-color: #212529;
+        color: white;
+        text-decoration: none;
+    }
+
+    .pagination-link:hover {
+        background-color: #000;
+    }
+
+    .page-info {
+        font-weight: bold;
+        color: #333;
+    }
+
+    .empty-message {
+        padding: 25px;
+        text-align: center;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        background-color: #f8f9fa;
+        color: #555;
+    }
+</style>
+
+<main class="products-page">
+
+    <h1 class="products-title">Productos</h1>
+
+    {{#if products.length}}
+
+        <section id="product-list" class="product-list">
+
+            {{#each products}}
+
+                <article class="product-card">
+
+                    <h3>{{title}}</h3>
+
+                    <p class="product-description">
+                        {{description}}
+                    </p>
+
+                    <p class="product-price">
+                        Precio: ${{price}}
+                    </p>
+
+                    <a
+                        class="detail-link"
+                        href="/products/{{_id}}"
+                    >
+                        Ver detalle
+                    </a>
+
+                </article>
+
+            {{/each}}
+
+        </section>
+
+        <nav class="pagination">
+
+            {{#if hasPrevPage}}
+
+                <a
+                    class="pagination-link"
+                    href="/products?page={{prevPage}}"
+                >
+                    Anterior
+                </a>
+
+            {{/if}}
+
+            <span class="page-info">
+                Página {{page}} de {{totalPages}}
+            </span>
+
+            {{#if hasNextPage}}
+
+                <a
+                    class="pagination-link"
+                    href="/products?page={{nextPage}}"
+                >
+                    Siguiente
+                </a>
+
+            {{/if}}
+
+        </nav>
+
+    {{else}}
+
+        <p class="empty-message">
+            No hay productos disponibles.
+        </p>
+
+    {{/if}}
+
+</main>
+
+<script src="/socket.io/socket.io.js"></script>
+
+<script>
+    const socket = io();
+
+    socket.on("refreshProducts", () => {
+        window.location.reload();
+    });
+</script>
